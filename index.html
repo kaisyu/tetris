@@ -122,47 +122,51 @@
         <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">1989 RETRO</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="btn-install" type="button" class="hidden arcade-btn arcade-btn-primary rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-white" title="홈 화면 / 앱으로 설치">
+        <button id="btn-install" type="button" class="hidden arcade-btn arcade-btn-primary rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-white" data-i18n-title="installTitle" title="홈 화면 / 앱으로 설치">
           <span>📲</span>
-          <span>설치</span>
+          <span data-i18n="install">설치</span>
         </button>
-        <button id="btn-bgm" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-emerald-300" title="배경음악 켜기/끄기">
+        <button id="btn-bgm" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-emerald-300" data-i18n-title="bgmTitle" title="배경음악 켜기/끄기">
           <span id="icon-bgm">🎵</span>
           <span>BGM <span id="status-bgm">ON</span></span>
         </button>
-        <button id="btn-sfx" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-sky-300" title="효과음 켜기/끄기">
+        <button id="btn-sfx" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 text-sky-300" data-i18n-title="sfxTitle" title="효과음 켜기/끄기">
           <span id="icon-sfx">🔊</span>
-          <span>효과음 <span id="status-sfx">ON</span></span>
+          <span><span data-i18n="sfx">효과음</span> <span id="status-sfx">ON</span></span>
         </button>
-        <button id="btn-pause" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200" title="일시정지 (P)">⏸</button>
+        <button id="btn-lang" type="button" class="arcade-btn rounded-lg px-2 py-1.5 text-xs font-bold flex items-center gap-1 text-slate-200" data-i18n-title="langTitle" title="언어 변경 (한국어 / English)">
+          <span>🌐</span>
+          <span id="status-lang">KO</span>
+        </button>
+        <button id="btn-pause" type="button" class="arcade-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200" data-i18n-title="pauseTitle" title="일시정지 (P)">⏸</button>
       </div>
     </header>
 
     <main class="grid grid-cols-[84px_1fr_84px] sm:grid-cols-[112px_1fr_112px] gap-2 sm:gap-3 items-start">
       <aside class="flex flex-col gap-2 sm:gap-3">
         <div class="stat-box rounded-xl p-2 flex flex-col items-center">
-          <span class="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wider mb-1">홀드 (HOLD)</span>
+          <span class="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wider mb-1" data-i18n="holdLabel">홀드 (HOLD)</span>
           <div class="w-full aspect-square bg-slate-950/90 rounded-lg border border-slate-800 flex items-center justify-center p-1">
             <canvas id="hold-canvas"></canvas>
           </div>
-          <span class="text-[9px] text-slate-500 mt-1 hidden sm:inline">키: C / Shift</span>
+          <span class="text-[9px] text-slate-500 mt-1 hidden sm:inline" data-i18n="holdHint">키: C / Shift</span>
         </div>
         <div class="stat-box rounded-xl p-2 text-center">
-          <div class="text-[10px] font-bold text-amber-400/90">최고 점수</div>
+          <div class="text-[10px] font-bold text-amber-400/90" data-i18n="highScore">최고 점수</div>
           <div id="ui-highscore" class="pixel-font text-[10px] sm:text-xs text-amber-300 mt-1 truncate">0</div>
         </div>
         <div class="stat-box rounded-xl p-2 text-center">
-          <div class="text-[10px] font-bold text-slate-400">점수</div>
+          <div class="text-[10px] font-bold text-slate-400" data-i18n="score">점수</div>
           <div id="ui-score" class="pixel-font text-[10px] sm:text-xs text-white mt-1 truncate">0</div>
         </div>
         <div class="stat-box rounded-xl p-2 text-[10px] text-slate-400 leading-relaxed hidden sm:block">
-          <div class="font-bold text-slate-300 mb-1 border-b border-slate-800 pb-0.5">조작법</div>
-          <div>← → : 이동</div>
-          <div>↑ / X : 회전</div>
-          <div>Z : 역회전</div>
-          <div>↓ : 소프트드롭</div>
-          <div>Space : 하드드롭</div>
-          <div>C : 홀드 / P : 정지</div>
+          <div class="font-bold text-slate-300 mb-1 border-b border-slate-800 pb-0.5" data-i18n="controlsTitle">조작법</div>
+          <div data-i18n="ctrlMove">← → : 이동</div>
+          <div data-i18n="ctrlRotateCw">↑ / X : 회전</div>
+          <div data-i18n="ctrlRotateCcw">Z : 역회전</div>
+          <div data-i18n="ctrlSoftDrop">↓ : 소프트드롭</div>
+          <div data-i18n="ctrlHardDrop">Space : 하드드롭</div>
+          <div data-i18n="ctrlHoldPause">C : 홀드 / P : 정지</div>
         </div>
       </aside>
 
@@ -177,7 +181,7 @@
             <h2 id="overlay-title" class="pixel-font text-base sm:text-lg text-white leading-snug mb-2">TETRIS</h2>
             <p id="overlay-subtitle" class="text-xs text-slate-300 mb-5 leading-relaxed">고전 배경음악(Korobeiniki)과 함께<br/>블록을 빈틈없이 쌓아보세요!</p>
             <div id="overlay-final-score" class="hidden mb-4 stat-box rounded-lg px-4 py-2 w-full">
-              <div class="text-[10px] text-slate-400">최종 점수</div>
+              <div class="text-[10px] text-slate-400" data-i18n="finalScore">최종 점수</div>
               <div id="final-score-val" class="pixel-font text-sm text-amber-400 mt-1">0</div>
             </div>
             <button id="btn-start" type="button" class="arcade-btn arcade-btn-primary rounded-xl px-5 py-3 text-xs sm:text-sm font-bold text-white tracking-wide w-full shadow-lg">게임 시작</button>
@@ -187,27 +191,27 @@
 
       <aside class="flex flex-col gap-2 sm:gap-3">
         <div class="stat-box rounded-xl p-2 flex flex-col items-center">
-          <span class="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wider mb-1">다음 (NEXT)</span>
+          <span class="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wider mb-1" data-i18n="nextLabel">다음 (NEXT)</span>
           <div class="w-full aspect-square bg-slate-950/90 rounded-lg border border-slate-800 flex items-center justify-center p-1">
             <canvas id="next-canvas"></canvas>
           </div>
         </div>
         <div class="stat-box rounded-xl p-2 text-center">
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-[10px] font-bold text-sky-400">레벨</span>
+            <span class="text-[10px] font-bold text-sky-400" data-i18n="level">레벨</span>
             <span id="ui-speed" class="text-[9px] font-bold text-sky-300/80">1.0x</span>
           </div>
           <div id="ui-level" class="pixel-font text-xs sm:text-sm text-sky-300 mt-1">1</div>
-          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1.5 border border-slate-800" title="다음 레벨까지 남은 진행도">
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1.5 border border-slate-800" data-i18n-title="levelBarTitle" title="다음 레벨까지 남은 진행도">
             <div id="ui-level-bar" class="h-full bg-sky-400 transition-all duration-200" style="width: 0%"></div>
           </div>
         </div>
         <div class="stat-box rounded-xl p-2 text-center">
-          <div class="text-[10px] font-bold text-emerald-400">라인</div>
+          <div class="text-[10px] font-bold text-emerald-400" data-i18n="lines">라인</div>
           <div id="ui-lines" class="pixel-font text-xs sm:text-sm text-emerald-300 mt-1">0</div>
         </div>
         <button id="btn-hold-side" type="button" class="arcade-btn arcade-btn-amber rounded-xl py-2.5 px-2 text-xs font-bold text-white flex flex-col items-center justify-center gap-0.5">
-          <span>🔄 홀드</span>
+          <span data-i18n="holdBtn">🔄 홀드</span>
           <span class="text-[9px] opacity-80">HOLD</span>
         </button>
       </aside>
@@ -215,25 +219,25 @@
 
     <footer class="pt-1 border-t border-slate-700/80">
       <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
-        <button id="ctrl-left" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" aria-label="왼쪽 이동">
+        <button id="ctrl-left" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" data-i18n-aria="ariaLeft" aria-label="왼쪽 이동">
           <span class="text-base sm:text-lg leading-none">◀</span>
-          <span class="text-[9px] text-slate-400 mt-1">이동</span>
+          <span class="text-[9px] text-slate-400 mt-1" data-i18n="touchLeft">이동</span>
         </button>
-        <button id="ctrl-right" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" aria-label="오른쪽 이동">
+        <button id="ctrl-right" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" data-i18n-aria="ariaRight" aria-label="오른쪽 이동">
           <span class="text-base sm:text-lg leading-none">▶</span>
-          <span class="text-[9px] text-slate-400 mt-1">이동</span>
+          <span class="text-[9px] text-slate-400 mt-1" data-i18n="touchRight">이동</span>
         </button>
-        <button id="ctrl-down" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" aria-label="소프트 드롭">
+        <button id="ctrl-down" type="button" class="arcade-btn rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-slate-100" data-i18n-aria="ariaDown" aria-label="소프트 드롭">
           <span class="text-base sm:text-lg leading-none">▼</span>
-          <span class="text-[9px] text-slate-400 mt-1">내리기</span>
+          <span class="text-[9px] text-slate-400 mt-1" data-i18n="touchDown">내리기</span>
         </button>
-        <button id="ctrl-rotate" type="button" class="arcade-btn arcade-btn-primary rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-white" aria-label="회전">
+        <button id="ctrl-rotate" type="button" class="arcade-btn arcade-btn-primary rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-white" data-i18n-aria="ariaRotate" aria-label="회전">
           <span class="text-base sm:text-lg leading-none">↻</span>
-          <span class="text-[9px] text-sky-100 mt-1">회전</span>
+          <span class="text-[9px] text-sky-100 mt-1" data-i18n="touchRotate">회전</span>
         </button>
-        <button id="ctrl-drop" type="button" class="arcade-btn arcade-btn-rose rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-white" aria-label="하드 드롭">
+        <button id="ctrl-drop" type="button" class="arcade-btn arcade-btn-rose rounded-xl py-3 sm:py-3.5 flex flex-col items-center justify-center text-white" data-i18n-aria="ariaDrop" aria-label="하드 드롭">
           <span class="text-base sm:text-lg leading-none">⤓</span>
-          <span class="text-[9px] text-rose-100 mt-1">즉시낙하</span>
+          <span class="text-[9px] text-rose-100 mt-1" data-i18n="touchDrop">즉시낙하</span>
         </button>
       </div>
     </footer>
@@ -457,6 +461,119 @@
       '3>0': [[0,0],[1,0],[-2,0],[1,2],[-2,-1]], '0>3': [[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
     };
 
+    const I18N = {
+      ko: {
+        pageTitle: '클래식 테트리스 (Classic Tetris)',
+        langCode: 'KO',
+        langTitle: '언어 변경 (한국어 / English)',
+        install: '설치',
+        installTitle: '홈 화면 / 앱으로 설치',
+        bgmTitle: '배경음악 켜기/끄기',
+        sfx: '효과음',
+        sfxTitle: '효과음 켜기/끄기',
+        pauseTitle: '일시정지 (P)',
+        holdLabel: '홀드 (HOLD)',
+        holdHint: '키: C / Shift',
+        highScore: '최고 점수',
+        score: '점수',
+        controlsTitle: '조작법',
+        ctrlMove: '← → : 이동',
+        ctrlRotateCw: '↑ / X : 회전',
+        ctrlRotateCcw: 'Z : 역회전',
+        ctrlSoftDrop: '↓ : 소프트드롭',
+        ctrlHardDrop: 'Space : 하드드롭',
+        ctrlHoldPause: 'C : 홀드 / P : 정지',
+        finalScore: '최종 점수',
+        nextLabel: '다음 (NEXT)',
+        level: '레벨',
+        levelBarTitle: '다음 레벨까지 남은 진행도',
+        lines: '라인',
+        holdBtn: '🔄 홀드',
+        ariaLeft: '왼쪽 이동',
+        ariaRight: '오른쪽 이동',
+        ariaDown: '소프트 드롭',
+        ariaRotate: '회전',
+        ariaDrop: '하드 드롭',
+        touchLeft: '이동',
+        touchRight: '이동',
+        touchDown: '내리기',
+        touchRotate: '회전',
+        touchDrop: '즉시낙하',
+        idleBadge: 'CLASSIC ARCADE',
+        idleTitle: 'TETRIS',
+        idleSubtitle: '고전 배경음악(Korobeiniki)과 함께<br/>블록을 빈틈없이 쌓아보세요!',
+        idleBtn: '게임 시작',
+        pausedBadge: 'PAUSED',
+        pausedTitle: '일시 정지',
+        pausedSubtitle: '계속하려면 아래 버튼을 누르거나<br/>P 키를 입력하세요.',
+        pausedBtn: '계속하기',
+        gameoverBadge: 'GAME OVER',
+        gameoverTitle: '게임 종료',
+        gameoverSubtitle: '최종 도달 레벨: LEVEL {level}',
+        gameoverBtn: '다시 도전하기'
+      },
+      en: {
+        pageTitle: 'Classic Tetris 1989',
+        langCode: 'EN',
+        langTitle: 'Switch Language (English / 한국어)',
+        install: 'Install',
+        installTitle: 'Install as App',
+        bgmTitle: 'Toggle Background Music',
+        sfx: 'SFX',
+        sfxTitle: 'Toggle Sound Effects',
+        pauseTitle: 'Pause (P)',
+        holdLabel: 'HOLD',
+        holdHint: 'Key: C / Shift',
+        highScore: 'BEST',
+        score: 'SCORE',
+        controlsTitle: 'CONTROLS',
+        ctrlMove: '← → : Move',
+        ctrlRotateCw: '↑ / X : Rotate CW',
+        ctrlRotateCcw: 'Z : Rotate CCW',
+        ctrlSoftDrop: '↓ : Soft Drop',
+        ctrlHardDrop: 'Space : Hard Drop',
+        ctrlHoldPause: 'C : Hold / P : Pause',
+        finalScore: 'FINAL SCORE',
+        nextLabel: 'NEXT',
+        level: 'LEVEL',
+        levelBarTitle: 'Progress to next level',
+        lines: 'LINES',
+        holdBtn: '🔄 HOLD',
+        ariaLeft: 'Move Left',
+        ariaRight: 'Move Right',
+        ariaDown: 'Soft Drop',
+        ariaRotate: 'Rotate',
+        ariaDrop: 'Hard Drop',
+        touchLeft: 'LEFT',
+        touchRight: 'RIGHT',
+        touchDown: 'DOWN',
+        touchRotate: 'ROTATE',
+        touchDrop: 'DROP',
+        idleBadge: 'CLASSIC ARCADE',
+        idleTitle: 'TETRIS',
+        idleSubtitle: 'Stack the blocks with classic<br/>Korobeiniki arcade music!',
+        idleBtn: 'START GAME',
+        pausedBadge: 'PAUSED',
+        pausedTitle: 'PAUSED',
+        pausedSubtitle: 'Press Resume below or hit<br/>the P key to continue.',
+        pausedBtn: 'RESUME',
+        gameoverBadge: 'GAME OVER',
+        gameoverTitle: 'GAME OVER',
+        gameoverSubtitle: 'Final Level: LEVEL {level}',
+        gameoverBtn: 'PLAY AGAIN'
+      }
+    };
+
+    function detectInitialLanguage() {
+      const saved = localStorage.getItem('tetris_lang');
+      if (saved === 'ko' || saved === 'en') return saved;
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || navigator.userLanguage || 'en'];
+      const prefersKorean = langs.some((l) => typeof l === 'string' && l.toLowerCase().startsWith('ko'));
+      return prefersKorean ? 'ko' : 'en';
+    }
+
     class TetrisGame {
       constructor() {
         this.audio = new RetroAudioEngine();
@@ -511,7 +628,9 @@
         this.bgCacheCanvas = document.createElement('canvas');
         this.bgCacheCtx = this.bgCacheCanvas.getContext('2d');
         this.blockSprites = {};
+        this.lang = detectInitialLanguage();
         this.initUI();
+        this.applyLanguage();
         this.resizeCanvases();
         this.bindEvents();
         this.updateStatsUI();
@@ -618,6 +737,55 @@
           if (this.audio.sfxEnabled) this.audio.sfxMove();
           updateAudioButtons();
         });
+        document.getElementById('btn-lang').addEventListener('click', () => {
+          this.lang = this.lang === 'ko' ? 'en' : 'ko';
+          localStorage.setItem('tetris_lang', this.lang);
+          this.applyLanguage();
+        });
+      }
+
+      applyLanguage() {
+        const t = I18N[this.lang] || I18N.en;
+        document.documentElement.lang = this.lang;
+        document.title = t.pageTitle;
+        document.getElementById('status-lang').textContent = t.langCode;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key] !== undefined) el.textContent = t[key];
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-title');
+          if (t[key] !== undefined) el.title = t[key];
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria');
+          if (t[key] !== undefined) el.setAttribute('aria-label', t[key]);
+        });
+        this.updateOverlay();
+      }
+
+      updateOverlay() {
+        const t = I18N[this.lang] || I18N.en;
+        if (this.state === 'PAUSED') {
+          this.overlayBadge.textContent = t.pausedBadge;
+          this.overlayTitle.textContent = t.pausedTitle;
+          this.overlaySubtitle.innerHTML = t.pausedSubtitle;
+          this.overlayFinalScore.classList.add('hidden');
+          this.btnStart.textContent = t.pausedBtn;
+        } else if (this.state === 'GAMEOVER') {
+          this.overlayBadge.textContent = t.gameoverBadge;
+          this.overlayTitle.textContent = t.gameoverTitle;
+          this.overlaySubtitle.textContent = t.gameoverSubtitle.replace('{level}', String(this.level));
+          this.finalScoreVal.textContent = this.score.toLocaleString();
+          this.overlayFinalScore.classList.remove('hidden');
+          this.btnStart.textContent = t.gameoverBtn;
+        } else if (this.state === 'IDLE') {
+          this.overlayBadge.textContent = t.idleBadge;
+          this.overlayTitle.textContent = t.idleTitle;
+          this.overlaySubtitle.innerHTML = t.idleSubtitle;
+          this.overlayFinalScore.classList.add('hidden');
+          this.btnStart.textContent = t.idleBtn;
+        }
       }
 
       createEmptyGrid() { return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null)); }
@@ -661,11 +829,7 @@
           this.state = 'PAUSED';
           this.stopLoop();
           this.audio.suspendContext();
-          this.overlayBadge.textContent = 'PAUSED';
-          this.overlayTitle.textContent = '일시 정지';
-          this.overlaySubtitle.innerHTML = '계속하려면 아래 버튼을 누르거나<br/>P 키를 입력하세요.';
-          this.overlayFinalScore.classList.add('hidden');
-          this.btnStart.textContent = '계속하기';
+          this.updateOverlay();
           this.overlay.classList.remove('hidden');
         } else if (!shouldPause && this.state === 'PAUSED') {
           this.state = 'PLAYING';
@@ -698,12 +862,7 @@
           localStorage.setItem('tetris_highscore', String(this.highScore));
           this.updateStatsUI();
         }
-        this.overlayBadge.textContent = 'GAME OVER';
-        this.overlayTitle.textContent = '게임 종료';
-        this.overlaySubtitle.textContent = '최종 도달 레벨: LEVEL ' + this.level;
-        this.finalScoreVal.textContent = this.score.toLocaleString();
-        this.overlayFinalScore.classList.remove('hidden');
-        this.btnStart.textContent = '다시 도전하기';
+        this.updateOverlay();
         this.overlay.classList.remove('hidden');
         this.isDirty = true;
         this.renderAll();
