@@ -1,0 +1,19 @@
+{
+  "name": "클래식 테트리스 (Classic Tetris 1989)",
+  "short_name": "TETRIS 1989",
+  "description": "고전 배경음악(Korobeiniki)과 효과음이 내장된 레트로 아케이드 테트리스",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Crect x='36' y='36' width='440' height='440' rx='68' fill='none' stroke='%2338bdf8' stroke-width='16'/%3E%3Crect x='206' y='156' width='100' height='100' fill='%23a855f7' stroke='%23d8b4fe' stroke-width='8'/%3E%3Crect x='106' y='256' width='100' height='100' fill='%23a855f7' stroke='%23d8b4fe' stroke-width='8'/%3E%3Crect x='206' y='256' width='100' height='100' fill='%23a855f7' stroke='%23d8b4fe' stroke-width='8'/%3E%3Crect x='306' y='256' width='100' height='100' fill='%23a855f7' stroke='%23d8b4fe' stroke-width='8'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
