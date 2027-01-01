@@ -308,6 +308,34 @@
           { m: F.Gs4, b: F.E2, c: CH.E7, p: 'k', d: 12 }, { m: F.REST, b: F.E3, p: 's', d: 4 }
         ];
 
+        // Restore full A-B-A-B-C-C structure for Korobeiniki (classic NmCCQxVBfyM feel)
+        this.KOROBEINIKI = [
+          ...this.KOROBEINIKI.slice(0, 40),
+          ...this.KOROBEINIKI
+        ];
+
+        this.BRADINSKY = [
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.E5, b: F.A3, p: 'h', d: 2 }, { m: F.F5, b: F.A2, p: 's', d: 2 }, { m: F.E5, b: F.A3, p: 'h', d: 2 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 4 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.E5, b: F.A2, p: 's', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.A4, b: F.E3, p: 'h', d: 2 }, { m: F.Gs4, b: F.E2, c: CH.E7, p: 's', d: 4 },
+
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.E5, b: F.A3, p: 'h', d: 2 }, { m: F.F5, b: F.A2, p: 's', d: 2 }, { m: F.E5, b: F.A3, p: 'h', d: 2 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.A4, b: F.E3, p: 'h', d: 2 },
+          { m: F.Gs4, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.A4, b: F.E3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, p: 's', d: 2 }, { m: F.Gs4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.REST, b: F.E3, p: 's', d: 4 },
+
+          { m: F.C5, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.G4, b: F.G2, p: 'h', d: 2 }, { m: F.C5, b: F.C3, d: 2 },
+          { m: F.D5, b: F.G2, c: CH.G, p: 's', d: 4 }, { m: F.G4, b: F.D3, p: 'h', d: 4 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 'k', d: 2 }, { m: F.D5, b: F.G2, p: 'h', d: 2 }, { m: F.C5, b: F.C3, p: 's', d: 2 }, { m: F.B4, b: F.G2, p: 'h', d: 2 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A4, b: F.E3, p: 's', d: 4 },
+
+          { m: F.F5, b: F.F3, c: CH.F, p: 'k', d: 4 }, { m: F.E5, b: F.C3, p: 'h', d: 2 }, { m: F.D5, b: F.F3, d: 2 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.C5, b: F.G2, p: 'h', d: 4 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.Gs4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.REST, b: F.E3, p: 's', d: 4 }
+        ];
+
         this.KALINKA = [
           { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.E3, d: 2 },
           { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 4 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.D5, b: F.E3, d: 2 },
@@ -395,7 +423,8 @@
         ];
 
         this.BGM_TRACKS = [
-          { id: 'korobeiniki', sixteenthBase: 0.105, notes: this.KOROBEINIKI },
+          { id: 'korobeiniki', sixteenthBase: 0.100, notes: this.KOROBEINIKI },
+          { id: 'bradinsky',   sixteenthBase: 0.105, notes: this.BRADINSKY },
           { id: 'kalinka',     sixteenthBase: 0.102, notes: this.KALINKA },
           { id: 'troika',      sixteenthBase: 0.102, notes: this.TROIKA },
           { id: 'katyusha',    sixteenthBase: 0.112, notes: this.KATYUSHA },
@@ -459,18 +488,18 @@
         const now = this.ctx.currentTime;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(3400, now);
-        filter.frequency.exponentialRampToValueAtTime(1400, now + duration);
+        filter.frequency.setValueAtTime(5800, now);
+        filter.frequency.exponentialRampToValueAtTime(3200, now + duration);
         const gain = this.ctx.createGain();
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.042, now + 0.01);
+        gain.gain.linearRampToValueAtTime(0.044, now + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         filter.connect(gain);
         gain.connect(this.bgmBus || this.ctx.destination);
 
-        [-5, 5].forEach((detuneCents, idx) => {
+        [-3, 3].forEach((detuneCents) => {
           const osc = this.ctx.createOscillator();
-          osc.type = idx === 0 ? 'sawtooth' : 'square';
+          osc.type = 'square';
           osc.frequency.setValueAtTime(freq, now);
           osc.detune.setValueAtTime(detuneCents, now);
           osc.connect(filter);
@@ -481,8 +510,8 @@
 
       playChord(freqs, duration) {
         if (!this.ctx || !freqs || !freqs.length) return;
-        const perVoice = 0.028 / Math.sqrt(freqs.length);
-        freqs.forEach((f) => this.playTone(f, duration, 'sawtooth', perVoice, 0, null, 1100));
+        const perVoice = 0.032 / Math.sqrt(freqs.length);
+        freqs.forEach((f) => this.playTone(f, duration, 'triangle', perVoice, 0, null, 1800));
       }
 
       playPercussion(type) {
