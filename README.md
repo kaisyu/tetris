@@ -7,7 +7,7 @@
 ## 주요 기능
 
 - **레트로 아케이드 UI**: CRT 스캔라인 효과와 고스트 블록, 홀드(Hold), 다음 블록 미리보기 지원
-- **사운드**: Web Audio API 기반 Korobeiniki 배경음악(BGM) 및 동작별 효과음(ON/OFF 토글 지원)
+- **사운드**: Web Audio API 기반 오리지널 3종 배경음악(Type A Korobeiniki, Type B, Type C 바흐 미뉴에트 — 곡 종료 시 랜덤 전환) 및 동작별 효과음(ON/OFF 토글 지원)
 - **모바일 및 데스크톱 지원**: 키보드 조작과 터치 아케이드 버튼 모두 지원
 - **PWA 오프라인 지원**: `manifest.json`과 Service Worker(`sw.js`)를 통한 앱 설치 및 오프라인 캐싱
 - **다국어 지원 (한국어 / English)**: 브라우저·시스템 언어 설정에 따라 자동 선택되며 헤더 버튼으로 수동 전환 가능

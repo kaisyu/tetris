@@ -252,14 +252,15 @@
         this.isPlayingBgm = false;
         this.bgmTimer = null;
         this.noteIndex = 0;
+        this.currentTrackIndex = 0;
         this.tempoMultiplier = 1.0;
 
         this.FREQ = {
           REST: 0,
-          E2: 82.41, G2: 98.00, Gs2: 103.83, A2: 110.00, B2: 123.47,
-          C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Gs3: 207.65, A3: 220.00, B3: 246.94,
-          C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, Gs4: 415.30, A4: 440.00, B4: 493.88,
-          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+          E2: 82.41, Fs2: 92.50, G2: 98.00, Gs2: 103.83, A2: 110.00, As2: 116.54, B2: 123.47,
+          C3: 130.81, Cs3: 138.59, D3: 146.83, Ds3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Gs3: 207.65, A3: 220.00, As3: 233.08, B3: 246.94,
+          C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, As4: 466.16, B4: 493.88,
+          C5: 523.25, Cs5: 554.37, D5: 587.33, Ds5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, As5: 932.33, B5: 987.77
         };
 
         const F = this.FREQ;
@@ -309,6 +310,66 @@
           { m: F.D4, b: F.Gs2, d: 8 }, { m: F.B3, b: F.E3, d: 8 },
           { m: F.C4, b: F.A2, d: 4 }, { m: F.E4, b: F.C3, d: 4 }, { m: F.A4, b: F.E3, d: 8 },
           { m: F.Gs4, b: F.E2, d: 12 }, { m: F.REST, b: F.E3, d: 4 }
+        ];
+
+        this.TYPE_B = [
+          { m: F.C5, b: F.C3, d: 4 }, { m: F.E5, b: F.G2, d: 2 }, { m: F.G5, b: F.C3, d: 2 },
+          { m: F.E5, b: F.G2, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.G4, b: F.G2, d: 4 },
+          { m: F.A4, b: F.F3, d: 2 }, { m: F.B4, b: F.F3, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.D5, b: F.G2, d: 2 },
+          { m: F.E5, b: F.C3, d: 4 }, { m: F.C5, b: F.G2, d: 4 },
+
+          { m: F.D5, b: F.G3, d: 4 }, { m: F.F5, b: F.D3, d: 2 }, { m: F.A5, b: F.F3, d: 2 },
+          { m: F.G5, b: F.C3, d: 2 }, { m: F.F5, b: F.G2, d: 2 }, { m: F.E5, b: F.C3, d: 4 },
+          { m: F.D5, b: F.G2, d: 2 }, { m: F.C5, b: F.G3, d: 2 }, { m: F.B4, b: F.G2, d: 2 }, { m: F.D5, b: F.G3, d: 2 },
+          { m: F.C5, b: F.C3, d: 6 }, { m: F.REST, b: F.G2, d: 2 },
+
+          { m: F.C5, b: F.C3, d: 4 }, { m: F.E5, b: F.G2, d: 2 }, { m: F.G5, b: F.C3, d: 2 },
+          { m: F.E5, b: F.G2, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.G4, b: F.G2, d: 4 },
+          { m: F.A4, b: F.F3, d: 2 }, { m: F.B4, b: F.F3, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.D5, b: F.G2, d: 2 },
+          { m: F.E5, b: F.C3, d: 4 }, { m: F.C5, b: F.G2, d: 4 },
+
+          { m: F.D5, b: F.G3, d: 4 }, { m: F.F5, b: F.D3, d: 2 }, { m: F.A5, b: F.F3, d: 2 },
+          { m: F.G5, b: F.C3, d: 2 }, { m: F.F5, b: F.G2, d: 2 }, { m: F.E5, b: F.C3, d: 4 },
+          { m: F.D5, b: F.G2, d: 2 }, { m: F.C5, b: F.G3, d: 2 }, { m: F.B4, b: F.G2, d: 2 }, { m: F.D5, b: F.G3, d: 2 },
+          { m: F.C5, b: F.C3, d: 6 }, { m: F.REST, b: F.G2, d: 2 },
+
+          { m: F.E5, b: F.A2, d: 4 }, { m: F.C5, b: F.E3, d: 4 },
+          { m: F.D5, b: F.Gs2, d: 4 }, { m: F.B4, b: F.E3, d: 4 },
+          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.E3, d: 4 },
+          { m: F.Gs4, b: F.Gs2, d: 4 }, { m: F.E4, b: F.E2, d: 4 },
+
+          { m: F.A4, b: F.A2, d: 2 }, { m: F.B4, b: F.A3, d: 2 }, { m: F.C5, b: F.A2, d: 2 }, { m: F.D5, b: F.E3, d: 2 },
+          { m: F.E5, b: F.A2, d: 4 }, { m: F.C5, b: F.E3, d: 4 },
+          { m: F.D5, b: F.E3, d: 2 }, { m: F.C5, b: F.Gs2, d: 2 }, { m: F.B4, b: F.E3, d: 2 }, { m: F.Gs4, b: F.Gs2, d: 2 },
+          { m: F.A4, b: F.A2, d: 6 }, { m: F.REST, b: F.E3, d: 2 }
+        ];
+
+        this.TYPE_C = [
+          { m: F.B4, b: F.B2, d: 4 }, { m: F.Fs5, b: F.D3, d: 4 }, { m: F.D5, b: F.Fs3, d: 4 },
+          { m: F.E5, b: F.Fs3, d: 4 }, { m: F.Cs5, b: F.Cs3, d: 4 }, { m: F.As4, b: F.Fs2, d: 4 },
+          { m: F.B4, b: F.B2, d: 2 }, { m: F.Cs5, b: F.B2, d: 2 }, { m: F.D5, b: F.D3, d: 2 }, { m: F.E5, b: F.D3, d: 2 }, { m: F.Fs5, b: F.B3, d: 2 }, { m: F.D5, b: F.B3, d: 2 },
+          { m: F.Cs5, b: F.Fs3, d: 8 }, { m: F.REST, b: F.D3, d: 4 },
+
+          { m: F.D5, b: F.D3, d: 4 }, { m: F.A5, b: F.Fs3, d: 4 }, { m: F.Fs5, b: F.A3, d: 4 },
+          { m: F.G5, b: F.E3, d: 4 }, { m: F.E5, b: F.G3, d: 4 }, { m: F.Cs5, b: F.A3, d: 4 },
+          { m: F.Fs5, b: F.D3, d: 2 }, { m: F.E5, b: F.D3, d: 2 }, { m: F.D5, b: F.G3, d: 2 }, { m: F.Cs5, b: F.G3, d: 2 }, { m: F.B4, b: F.Fs3, d: 2 }, { m: F.As4, b: F.Fs3, d: 2 },
+          { m: F.B4, b: F.B2, d: 8 }, { m: F.REST, b: F.B3, d: 4 },
+
+          { m: F.D5, b: F.G3, d: 4 }, { m: F.B4, b: F.B3, d: 4 }, { m: F.G4, b: F.D4, d: 4 },
+          { m: F.E5, b: F.A3, d: 4 }, { m: F.Cs5, b: F.Cs4, d: 4 }, { m: F.A4, b: F.E4, d: 4 },
+          { m: F.Fs5, b: F.B3, d: 4 }, { m: F.D5, b: F.D4, d: 4 }, { m: F.B4, b: F.Fs3, d: 4 },
+          { m: F.Cs5, b: F.Fs3, d: 8 }, { m: F.Fs4, b: F.D3, d: 4 },
+
+          { m: F.G4, b: F.E3, d: 2 }, { m: F.A4, b: F.E3, d: 2 }, { m: F.B4, b: F.G3, d: 2 }, { m: F.Cs5, b: F.G3, d: 2 }, { m: F.D5, b: F.E3, d: 2 }, { m: F.E5, b: F.E3, d: 2 },
+          { m: F.Fs5, b: F.Fs3, d: 4 }, { m: F.D5, b: F.B3, d: 4 }, { m: F.B4, b: F.D3, d: 4 },
+          { m: F.Cs5, b: F.E3, d: 4 }, { m: F.B4, b: F.Fs3, d: 4 }, { m: F.As4, b: F.Fs2, d: 4 },
+          { m: F.B4, b: F.B2, d: 8 }, { m: F.REST, b: F.B2, d: 4 }
+        ];
+
+        this.BGM_TRACKS = [
+          { id: 'typeA', sixteenthBase: 0.105, notes: this.KOROBEINIKI },
+          { id: 'typeB', sixteenthBase: 0.105, notes: this.TYPE_B },
+          { id: 'typeC', sixteenthBase: 0.115, notes: this.TYPE_C }
         ];
       }
 
@@ -369,7 +430,21 @@
         }
       }
 
-      resetBgm() { this.noteIndex = 0; }
+      pickRandomTrack(excludeCurrent = true) {
+        const count = this.BGM_TRACKS.length;
+        if (count <= 1) return 0;
+        let next = Math.floor(Math.random() * count);
+        if (excludeCurrent && next === this.currentTrackIndex) {
+          next = (next + 1 + Math.floor(Math.random() * (count - 1))) % count;
+        }
+        this.currentTrackIndex = next;
+        return next;
+      }
+
+      resetBgm() {
+        this.noteIndex = 0;
+        this.pickRandomTrack(false);
+      }
 
       setLevelTempo(level) {
         this.tempoMultiplier = Math.min(1.35, 1.0 + (level - 1) * 0.025);
@@ -377,14 +452,19 @@
 
       scheduleNextNote() {
         if (!this.isPlayingBgm || !this.bgmEnabled) return;
-        const step = this.KOROBEINIKI[this.noteIndex];
-        const sixteenthSec = (0.105 / this.tempoMultiplier);
+        const track = this.BGM_TRACKS[this.currentTrackIndex];
+        const step = track.notes[this.noteIndex];
+        const sixteenthSec = (track.sixteenthBase / this.tempoMultiplier);
         const noteDuration = step.d * sixteenthSec;
         if (this.ctx && this.ctx.state === 'running') {
           if (step.m > 0) this.playTone(step.m, noteDuration * 0.88, 'square', 0.048);
           if (step.b > 0) this.playTone(step.b, noteDuration * 0.85, 'triangle', 0.075);
         }
-        this.noteIndex = (this.noteIndex + 1) % this.KOROBEINIKI.length;
+        this.noteIndex++;
+        if (this.noteIndex >= track.notes.length) {
+          this.noteIndex = 0;
+          this.pickRandomTrack(true);
+        }
         this.bgmTimer = setTimeout(() => this.scheduleNextNote(), noteDuration * 1000);
       }
 
