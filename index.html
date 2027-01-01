@@ -142,6 +142,18 @@
       </div>
     </header>
 
+    <div class="flex items-center justify-between gap-2 bg-slate-900/70 rounded-xl px-2.5 py-1.5 border border-slate-700/70 text-[11px]">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-emerald-400 shrink-0">🎶</span>
+        <span class="text-slate-400 font-bold shrink-0" data-i18n="trackLabel">BGM</span>
+        <span id="ui-track-name" class="text-slate-100 font-bold truncate">Korobeiniki</span>
+      </div>
+      <button id="btn-next-track" type="button" class="arcade-btn rounded-lg px-2 py-1 text-[10px] font-bold text-amber-300 shrink-0 flex items-center gap-1" data-i18n-title="nextTrackTitle" title="다음 배경음악으로 변경 (단축키: M)">
+        <span>⏭</span>
+        <span data-i18n="nextTrack">다음 곡 (M)</span>
+      </button>
+    </div>
+
     <main class="grid grid-cols-[84px_1fr_84px] sm:grid-cols-[112px_1fr_112px] gap-2 sm:gap-3 items-start">
       <aside class="flex flex-col gap-2 sm:gap-3">
         <div class="stat-box rounded-xl p-2 flex flex-col items-center">
@@ -167,6 +179,7 @@
           <div data-i18n="ctrlSoftDrop">↓ : 소프트드롭</div>
           <div data-i18n="ctrlHardDrop">Space : 하드드롭</div>
           <div data-i18n="ctrlHoldPause">C : 홀드 / P : 정지</div>
+          <div data-i18n="ctrlNextBgm">M : 다음 곡</div>
         </div>
       </aside>
 
@@ -256,6 +269,7 @@
         this.noteIndex = 0;
         this.currentTrackIndex = 0;
         this.tempoMultiplier = 1.0;
+        this.onTrackChange = null;
 
         this.FREQ = {
           REST: 0,
@@ -425,13 +439,13 @@
         ];
 
         this.BGM_TRACKS = [
-          { id: 'korobeiniki', sixteenthBase: 0.100, notes: this.KOROBEINIKI },
-          { id: 'bradinsky',   sixteenthBase: 0.095, notes: this.BRADINSKY },
-          { id: 'kalinka',     sixteenthBase: 0.102, notes: this.KALINKA },
-          { id: 'troika',      sixteenthBase: 0.102, notes: this.TROIKA },
-          { id: 'katyusha',    sixteenthBase: 0.112, notes: this.KATYUSHA },
-          { id: 'sugarPlum',   sixteenthBase: 0.118, notes: this.SUGAR_PLUM },
-          { id: 'carmen',      sixteenthBase: 0.108, notes: this.CARMEN }
+          { id: 'korobeiniki', title: { ko: 'Korobeiniki (코로베이니키)', en: 'Korobeiniki' }, sixteenthBase: 0.100, notes: this.KOROBEINIKI },
+          { id: 'bradinsky',   title: { ko: 'Bradinsky (브라딘스키)', en: 'Bradinsky' }, sixteenthBase: 0.095, notes: this.BRADINSKY },
+          { id: 'kalinka',     title: { ko: 'Kalinka (칼린카)', en: 'Kalinka' }, sixteenthBase: 0.102, notes: this.KALINKA },
+          { id: 'troika',      title: { ko: 'Troika (트로이카)', en: 'Troika' }, sixteenthBase: 0.102, notes: this.TROIKA },
+          { id: 'katyusha',    title: { ko: 'Katyusha (카추샤)', en: 'Katyusha' }, sixteenthBase: 0.112, notes: this.KATYUSHA },
+          { id: 'sugarPlum',   title: { ko: '별사탕 요정의 춤', en: 'Sugar Plum Fairy' }, sixteenthBase: 0.118, notes: this.SUGAR_PLUM },
+          { id: 'carmen',      title: { ko: '카르멘 (투우사의 노래)', en: 'Carmen (Toréadors)' }, sixteenthBase: 0.108, notes: this.CARMEN }
         ];
       }
 
@@ -586,7 +600,25 @@
           next = (next + 1 + Math.floor(Math.random() * (count - 1))) % count;
         }
         this.currentTrackIndex = next;
+        if (this.onTrackChange) this.onTrackChange(this.getCurrentTrack());
         return next;
+      }
+
+      nextTrack() {
+        const count = this.BGM_TRACKS.length;
+        this.currentTrackIndex = (this.currentTrackIndex + 1) % count;
+        this.noteIndex = 0;
+        if (this.isPlayingBgm && this.bgmEnabled) {
+          this.stopBgm();
+          this.startBgm();
+        }
+        const track = this.getCurrentTrack();
+        if (this.onTrackChange) this.onTrackChange(track);
+        return track;
+      }
+
+      getCurrentTrack() {
+        return this.BGM_TRACKS[this.currentTrackIndex];
       }
 
       resetBgm() {
@@ -716,6 +748,10 @@
         ctrlSoftDrop: '↓ : 소프트드롭',
         ctrlHardDrop: 'Space : 하드드롭',
         ctrlHoldPause: 'C : 홀드 / P : 정지',
+        ctrlNextBgm: 'M : 다음 곡',
+        trackLabel: 'BGM',
+        nextTrack: '다음 곡 (M)',
+        nextTrackTitle: '다음 배경음악으로 변경 (단축키: M)',
         finalScore: '최종 점수',
         nextLabel: '다음 (NEXT)',
         level: '레벨',
@@ -766,6 +802,10 @@
         ctrlSoftDrop: '↓ : Soft Drop',
         ctrlHardDrop: 'Space : Hard Drop',
         ctrlHoldPause: 'C : Hold / P : Pause',
+        ctrlNextBgm: 'M : Next BGM',
+        trackLabel: 'BGM',
+        nextTrack: 'Next (M)',
+        nextTrackTitle: 'Next BGM Track (Shortcut: M)',
         finalScore: 'FINAL SCORE',
         nextLabel: 'NEXT',
         level: 'LEVEL',
@@ -963,6 +1003,7 @@
           if (this.audio.bgmEnabled && this.state === 'PLAYING') this.audio.resumeContext(true);
           else this.audio.stopBgm();
           updateAudioButtons();
+          this.updateTrackUI();
         });
         btnSfx.addEventListener('click', () => {
           this.audio.sfxEnabled = !this.audio.sfxEnabled;
@@ -975,6 +1016,27 @@
           localStorage.setItem('tetris_lang', this.lang);
           this.applyLanguage();
         });
+        this.audio.onTrackChange = () => this.updateTrackUI();
+        document.getElementById('btn-next-track').addEventListener('click', () => this.cycleTrack());
+        this.updateTrackUI();
+      }
+
+      cycleTrack() {
+        const track = this.audio.nextTrack();
+        this.updateTrackUI();
+        if (this.state === 'PLAYING' && this.audio.bgmEnabled) {
+          this.showBanner('♪ ' + (track.title[this.lang] || track.title.en));
+        }
+      }
+
+      updateTrackUI() {
+        const el = document.getElementById('ui-track-name');
+        const track = this.audio.getCurrentTrack();
+        if (el && track) {
+          const title = track.title[this.lang] || track.title.en;
+          el.textContent = (this.currentTrackLabelPrefix || '') + title;
+          el.classList.toggle('opacity-50', !this.audio.bgmEnabled);
+        }
       }
 
       applyLanguage() {
@@ -995,6 +1057,7 @@
           if (t[key] !== undefined) el.setAttribute('aria-label', t[key]);
         });
         this.updateOverlay();
+        this.updateTrackUI();
       }
 
       updateOverlay() {
@@ -1416,6 +1479,7 @@
         document.getElementById('btn-hold-side').addEventListener('click', () => this.holdPiece());
         window.addEventListener('keydown', (e) => {
           if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+          if (e.code === 'KeyM' && !e.repeat) { this.cycleTrack(); return; }
           if (e.code === 'KeyP' || e.code === 'Escape') { this.togglePause(); return; }
           if (this.state !== 'PLAYING') {
             if (e.code === 'Enter' || e.code === 'Space') { if (this.state === 'PAUSED') this.togglePause(false); else this.startNewGame(); }
