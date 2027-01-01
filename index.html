@@ -247,6 +247,8 @@
     class RetroAudioEngine {
       constructor() {
         this.ctx = null;
+        this.bgmBus = null;
+        this.noiseBuffer = null;
         this.bgmEnabled = localStorage.getItem('tetris_bgm') !== 'false';
         this.sfxEnabled = localStorage.getItem('tetris_sfx') !== 'false';
         this.isPlayingBgm = false;
@@ -257,133 +259,177 @@
 
         this.FREQ = {
           REST: 0,
-          E2: 82.41, Fs2: 92.50, G2: 98.00, Gs2: 103.83, A2: 110.00, As2: 116.54, B2: 123.47,
+          C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, Fs2: 92.50, G2: 98.00, Gs2: 103.83, A2: 110.00, As2: 116.54, B2: 123.47,
           C3: 130.81, Cs3: 138.59, D3: 146.83, Ds3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Gs3: 207.65, A3: 220.00, As3: 233.08, B3: 246.94,
           C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, As4: 466.16, B4: 493.88,
           C5: 523.25, Cs5: 554.37, D5: 587.33, Ds5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, As5: 932.33, B5: 987.77
         };
 
         const F = this.FREQ;
+        const CH = {
+          Am: [F.A3, F.C4, F.E4],
+          E7: [F.Gs3, F.B3, F.E4],
+          Dm: [F.D4, F.F4, F.A4],
+          C:  [F.C4, F.E4, F.G4],
+          G:  [F.G3, F.B3, F.D4],
+          G7: [F.G3, F.B3, F.F4],
+          F:  [F.F3, F.A3, F.C4],
+          Em: [F.E3, F.G3, F.B3],
+          B7: [F.Fs3, F.B3, F.Ds4]
+        };
+
         this.KOROBEINIKI = [
-          { m: F.E5, b: F.E3, d: 4 }, { m: F.B4, b: F.E2, d: 2 }, { m: F.C5, b: F.E3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.C5, b: F.E2, d: 2 }, { m: F.B4, b: F.E3, d: 2 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 2 }, { m: F.C5, b: F.A2, d: 2 },
-          { m: F.E5, b: F.A3, d: 4 }, { m: F.D5, b: F.A2, d: 2 }, { m: F.C5, b: F.A3, d: 2 },
-          { m: F.B4, b: F.Gs2, d: 6 }, { m: F.C5, b: F.Gs3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.E5, b: F.Gs3, d: 4 },
-          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 4 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.REST, b: F.A3, d: 4 },
+          { m: F.E5, b: F.E3, c: CH.E7, p: 'k', d: 4 }, { m: F.B4, b: F.E2, p: 'h', d: 2 }, { m: F.C5, b: F.E3, d: 2 },
+          { m: F.D5, b: F.E3, c: CH.E7, p: 's', d: 4 }, { m: F.C5, b: F.E2, p: 'h', d: 2 }, { m: F.B4, b: F.E3, d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A4, b: F.A3, p: 'h', d: 2 }, { m: F.C5, b: F.A2, d: 2 },
+          { m: F.E5, b: F.A3, c: CH.Am, p: 's', d: 4 }, { m: F.D5, b: F.A2, p: 'h', d: 2 }, { m: F.C5, b: F.A3, d: 2 },
+          { m: F.B4, b: F.Gs2, c: CH.E7, p: 'k', d: 6 }, { m: F.C5, b: F.Gs3, p: 'h', d: 2 },
+          { m: F.D5, b: F.E3, c: CH.E7, p: 's', d: 4 }, { m: F.E5, b: F.Gs3, p: 'h', d: 4 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A4, b: F.A3, p: 's', d: 4 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.REST, b: F.A3, p: 's', d: 4 },
 
-          { m: F.REST, b: F.D3, d: 2 }, { m: F.D5, b: F.D3, d: 4 }, { m: F.F5, b: F.A3, d: 2 },
-          { m: F.A5, b: F.D3, d: 4 }, { m: F.G5, b: F.A3, d: 2 }, { m: F.F5, b: F.D3, d: 2 },
-          { m: F.E5, b: F.C3, d: 6 }, { m: F.C5, b: F.G3, d: 2 },
-          { m: F.E5, b: F.C3, d: 4 }, { m: F.D5, b: F.G3, d: 2 }, { m: F.C5, b: F.C3, d: 2 },
-          { m: F.B4, b: F.B2, d: 4 }, { m: F.B4, b: F.E3, d: 2 }, { m: F.C5, b: F.Gs3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.E5, b: F.Gs3, d: 4 },
-          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 4 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.REST, b: F.A3, d: 4 },
+          { m: F.REST, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.D5, b: F.D3, d: 4 }, { m: F.F5, b: F.A3, p: 'h', d: 2 },
+          { m: F.A5, b: F.D3, c: CH.Dm, p: 's', d: 4 }, { m: F.G5, b: F.A3, p: 'h', d: 2 }, { m: F.F5, b: F.D3, d: 2 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 'k', d: 6 }, { m: F.C5, b: F.G3, p: 'h', d: 2 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.D5, b: F.G3, p: 'h', d: 2 }, { m: F.C5, b: F.C3, d: 2 },
+          { m: F.B4, b: F.B2, c: CH.E7, p: 'k', d: 4 }, { m: F.B4, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.Gs3, d: 2 },
+          { m: F.D5, b: F.E3, c: CH.E7, p: 's', d: 4 }, { m: F.E5, b: F.Gs3, p: 'h', d: 4 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A4, b: F.A3, p: 's', d: 4 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.REST, b: F.A3, p: 's', d: 4 },
 
-          { m: F.E5, b: F.E3, d: 4 }, { m: F.B4, b: F.E2, d: 2 }, { m: F.C5, b: F.E3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.C5, b: F.E2, d: 2 }, { m: F.B4, b: F.E3, d: 2 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 2 }, { m: F.C5, b: F.A2, d: 2 },
-          { m: F.E5, b: F.A3, d: 4 }, { m: F.D5, b: F.A2, d: 2 }, { m: F.C5, b: F.A3, d: 2 },
-          { m: F.B4, b: F.Gs2, d: 6 }, { m: F.C5, b: F.Gs3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.E5, b: F.Gs3, d: 4 },
-          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 4 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.REST, b: F.A3, d: 4 },
+          { m: F.E4, b: F.A2, c: CH.Am, p: 'k', d: 8 }, { m: F.C4, b: F.E3, c: CH.Am, p: 's', d: 8 },
+          { m: F.D4, b: F.Gs2, c: CH.E7, p: 'k', d: 8 }, { m: F.B3, b: F.E3, c: CH.E7, p: 's', d: 8 },
+          { m: F.C4, b: F.A2, c: CH.Am, p: 'k', d: 8 }, { m: F.A3, b: F.E3, c: CH.Am, p: 's', d: 8 },
+          { m: F.Gs3, b: F.Gs2, c: CH.E7, p: 'k', d: 8 }, { m: F.B3, b: F.E3, p: 's', d: 4 }, { m: F.REST, b: F.E2, p: 'h', d: 4 },
 
-          { m: F.REST, b: F.D3, d: 2 }, { m: F.D5, b: F.D3, d: 4 }, { m: F.F5, b: F.A3, d: 2 },
-          { m: F.A5, b: F.D3, d: 4 }, { m: F.G5, b: F.A3, d: 2 }, { m: F.F5, b: F.D3, d: 2 },
-          { m: F.E5, b: F.C3, d: 6 }, { m: F.C5, b: F.G3, d: 2 },
-          { m: F.E5, b: F.C3, d: 4 }, { m: F.D5, b: F.G3, d: 2 }, { m: F.C5, b: F.C3, d: 2 },
-          { m: F.B4, b: F.B2, d: 4 }, { m: F.B4, b: F.E3, d: 2 }, { m: F.C5, b: F.Gs3, d: 2 },
-          { m: F.D5, b: F.E3, d: 4 }, { m: F.E5, b: F.Gs3, d: 4 },
-          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.A3, d: 4 },
-          { m: F.A4, b: F.A2, d: 4 }, { m: F.REST, b: F.A3, d: 4 },
-
-          { m: F.E4, b: F.A2, d: 8 }, { m: F.C4, b: F.E3, d: 8 },
-          { m: F.D4, b: F.Gs2, d: 8 }, { m: F.B3, b: F.E3, d: 8 },
-          { m: F.C4, b: F.A2, d: 8 }, { m: F.A3, b: F.E3, d: 8 },
-          { m: F.Gs3, b: F.Gs2, d: 8 }, { m: F.B3, b: F.E3, d: 4 }, { m: F.REST, b: F.E2, d: 4 },
-
-          { m: F.E4, b: F.A2, d: 8 }, { m: F.C4, b: F.E3, d: 8 },
-          { m: F.D4, b: F.Gs2, d: 8 }, { m: F.B3, b: F.E3, d: 8 },
-          { m: F.C4, b: F.A2, d: 4 }, { m: F.E4, b: F.C3, d: 4 }, { m: F.A4, b: F.E3, d: 8 },
-          { m: F.Gs4, b: F.E2, d: 12 }, { m: F.REST, b: F.E3, d: 4 }
+          { m: F.E4, b: F.A2, c: CH.Am, p: 'k', d: 8 }, { m: F.C4, b: F.E3, c: CH.Am, p: 's', d: 8 },
+          { m: F.D4, b: F.Gs2, c: CH.E7, p: 'k', d: 8 }, { m: F.B3, b: F.E3, c: CH.E7, p: 's', d: 8 },
+          { m: F.C4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.E4, b: F.C3, p: 'h', d: 4 }, { m: F.A4, b: F.E3, c: CH.Am, p: 's', d: 8 },
+          { m: F.Gs4, b: F.E2, c: CH.E7, p: 'k', d: 12 }, { m: F.REST, b: F.E3, p: 's', d: 4 }
         ];
 
-        this.TYPE_B = [
-          { m: F.C5, b: F.C3, d: 4 }, { m: F.E5, b: F.G2, d: 2 }, { m: F.G5, b: F.C3, d: 2 },
-          { m: F.E5, b: F.G2, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.G4, b: F.G2, d: 4 },
-          { m: F.A4, b: F.F3, d: 2 }, { m: F.B4, b: F.F3, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.D5, b: F.G2, d: 2 },
-          { m: F.E5, b: F.C3, d: 4 }, { m: F.C5, b: F.G2, d: 4 },
+        this.KALINKA = [
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.E3, d: 2 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 4 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.D5, b: F.E3, d: 2 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.A4, b: F.A2, p: 'h', d: 2 }, { m: F.E5, b: F.A3, c: CH.Am, p: 's', d: 4 },
+          { m: F.D5, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 4 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.A4, b: F.A2, c: CH.Am, p: 's', d: 4 },
 
-          { m: F.D5, b: F.G3, d: 4 }, { m: F.F5, b: F.D3, d: 2 }, { m: F.A5, b: F.F3, d: 2 },
-          { m: F.G5, b: F.C3, d: 2 }, { m: F.F5, b: F.G2, d: 2 }, { m: F.E5, b: F.C3, d: 4 },
-          { m: F.D5, b: F.G2, d: 2 }, { m: F.C5, b: F.G3, d: 2 }, { m: F.B4, b: F.G2, d: 2 }, { m: F.D5, b: F.G3, d: 2 },
-          { m: F.C5, b: F.C3, d: 6 }, { m: F.REST, b: F.G2, d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 2 }, { m: F.A5, b: F.E3, p: 'h', d: 2 },
+          { m: F.G5, b: F.C3, c: CH.C, p: 'k', d: 2 }, { m: F.F5, b: F.G2, p: 'h', d: 2 }, { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 2 }, { m: F.D5, b: F.G2, p: 'h', d: 2 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.Gs4, b: F.E3, p: 'h', d: 2 }, { m: F.E4, b: F.E2, c: CH.E7, p: 's', d: 4 },
 
-          { m: F.C5, b: F.C3, d: 4 }, { m: F.E5, b: F.G2, d: 2 }, { m: F.G5, b: F.C3, d: 2 },
-          { m: F.E5, b: F.G2, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.G4, b: F.G2, d: 4 },
-          { m: F.A4, b: F.F3, d: 2 }, { m: F.B4, b: F.F3, d: 2 }, { m: F.C5, b: F.C3, d: 2 }, { m: F.D5, b: F.G2, d: 2 },
-          { m: F.E5, b: F.C3, d: 4 }, { m: F.C5, b: F.G2, d: 4 },
-
-          { m: F.D5, b: F.G3, d: 4 }, { m: F.F5, b: F.D3, d: 2 }, { m: F.A5, b: F.F3, d: 2 },
-          { m: F.G5, b: F.C3, d: 2 }, { m: F.F5, b: F.G2, d: 2 }, { m: F.E5, b: F.C3, d: 4 },
-          { m: F.D5, b: F.G2, d: 2 }, { m: F.C5, b: F.G3, d: 2 }, { m: F.B4, b: F.G2, d: 2 }, { m: F.D5, b: F.G3, d: 2 },
-          { m: F.C5, b: F.C3, d: 6 }, { m: F.REST, b: F.G2, d: 2 },
-
-          { m: F.E5, b: F.A2, d: 4 }, { m: F.C5, b: F.E3, d: 4 },
-          { m: F.D5, b: F.Gs2, d: 4 }, { m: F.B4, b: F.E3, d: 4 },
-          { m: F.C5, b: F.A2, d: 4 }, { m: F.A4, b: F.E3, d: 4 },
-          { m: F.Gs4, b: F.Gs2, d: 4 }, { m: F.E4, b: F.E2, d: 4 },
-
-          { m: F.A4, b: F.A2, d: 2 }, { m: F.B4, b: F.A3, d: 2 }, { m: F.C5, b: F.A2, d: 2 }, { m: F.D5, b: F.E3, d: 2 },
-          { m: F.E5, b: F.A2, d: 4 }, { m: F.C5, b: F.E3, d: 4 },
-          { m: F.D5, b: F.E3, d: 2 }, { m: F.C5, b: F.Gs2, d: 2 }, { m: F.B4, b: F.E3, d: 2 }, { m: F.Gs4, b: F.Gs2, d: 2 },
-          { m: F.A4, b: F.A2, d: 6 }, { m: F.REST, b: F.E3, d: 2 }
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 2 }, { m: F.A5, b: F.E3, p: 'h', d: 2 },
+          { m: F.G5, b: F.C3, c: CH.C, p: 'k', d: 2 }, { m: F.F5, b: F.G2, p: 'h', d: 2 }, { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 2 }, { m: F.D5, b: F.G2, p: 'h', d: 2 },
+          { m: F.E5, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.E2, p: 's', d: 2 }, { m: F.B4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.REST, b: F.E3, p: 's', d: 4 }
         ];
 
-        this.TYPE_C = [
-          { m: F.B4, b: F.B2, d: 4 }, { m: F.Fs5, b: F.D3, d: 4 }, { m: F.D5, b: F.Fs3, d: 4 },
-          { m: F.E5, b: F.Fs3, d: 4 }, { m: F.Cs5, b: F.Cs3, d: 4 }, { m: F.As4, b: F.Fs2, d: 4 },
-          { m: F.B4, b: F.B2, d: 2 }, { m: F.Cs5, b: F.B2, d: 2 }, { m: F.D5, b: F.D3, d: 2 }, { m: F.E5, b: F.D3, d: 2 }, { m: F.Fs5, b: F.B3, d: 2 }, { m: F.D5, b: F.B3, d: 2 },
-          { m: F.Cs5, b: F.Fs3, d: 8 }, { m: F.REST, b: F.D3, d: 4 },
+        this.TROIKA = [
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.D5, b: F.E3, d: 2 },
+          { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 4 }, { m: F.A4, b: F.E3, p: 'h', d: 4 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.A4, b: F.E3, p: 'h', d: 2 },
+          { m: F.Gs4, b: F.E2, c: CH.E7, p: 'k', d: 4 }, { m: F.E4, b: F.E3, p: 's', d: 4 },
 
-          { m: F.D5, b: F.D3, d: 4 }, { m: F.A5, b: F.Fs3, d: 4 }, { m: F.Fs5, b: F.A3, d: 4 },
-          { m: F.G5, b: F.E3, d: 4 }, { m: F.E5, b: F.G3, d: 4 }, { m: F.Cs5, b: F.A3, d: 4 },
-          { m: F.Fs5, b: F.D3, d: 2 }, { m: F.E5, b: F.D3, d: 2 }, { m: F.D5, b: F.G3, d: 2 }, { m: F.Cs5, b: F.G3, d: 2 }, { m: F.B4, b: F.Fs3, d: 2 }, { m: F.As4, b: F.Fs3, d: 2 },
-          { m: F.B4, b: F.B2, d: 8 }, { m: F.REST, b: F.B3, d: 4 },
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.D5, b: F.E3, d: 2 },
+          { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 4 }, { m: F.A4, b: F.E3, p: 'h', d: 4 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.Gs4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 6 }, { m: F.REST, b: F.E3, p: 's', d: 2 },
 
-          { m: F.D5, b: F.G3, d: 4 }, { m: F.B4, b: F.B3, d: 4 }, { m: F.G4, b: F.D4, d: 4 },
-          { m: F.E5, b: F.A3, d: 4 }, { m: F.Cs5, b: F.Cs4, d: 4 }, { m: F.A4, b: F.E4, d: 4 },
-          { m: F.Fs5, b: F.B3, d: 4 }, { m: F.D5, b: F.D4, d: 4 }, { m: F.B4, b: F.Fs3, d: 4 },
-          { m: F.Cs5, b: F.Fs3, d: 8 }, { m: F.Fs4, b: F.D3, d: 4 },
+          { m: F.C5, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.D5, b: F.G2, p: 'h', d: 4 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.C5, b: F.G2, p: 'h', d: 4 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.E5, b: F.A3, p: 'h', d: 2 }, { m: F.F5, b: F.D3, p: 's', d: 2 }, { m: F.D5, b: F.A3, p: 'h', d: 2 },
+          { m: F.E5, b: F.E2, c: CH.E7, p: 'k', d: 6 }, { m: F.REST, b: F.E3, p: 's', d: 2 },
 
-          { m: F.G4, b: F.E3, d: 2 }, { m: F.A4, b: F.E3, d: 2 }, { m: F.B4, b: F.G3, d: 2 }, { m: F.Cs5, b: F.G3, d: 2 }, { m: F.D5, b: F.E3, d: 2 }, { m: F.E5, b: F.E3, d: 2 },
-          { m: F.Fs5, b: F.Fs3, d: 4 }, { m: F.D5, b: F.B3, d: 4 }, { m: F.B4, b: F.D3, d: 4 },
-          { m: F.Cs5, b: F.E3, d: 4 }, { m: F.B4, b: F.Fs3, d: 4 }, { m: F.As4, b: F.Fs2, d: 4 },
-          { m: F.B4, b: F.B2, d: 8 }, { m: F.REST, b: F.B2, d: 4 }
+          { m: F.A5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.G5, b: F.E3, p: 'h', d: 2 }, { m: F.F5, b: F.E3, d: 2 },
+          { m: F.E5, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.C5, b: F.G2, p: 'h', d: 4 },
+          { m: F.D5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.C5, b: F.A3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.Gs4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 6 }, { m: F.REST, b: F.E3, p: 's', d: 2 }
+        ];
+
+        this.KATYUSHA = [
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 6 }, { m: F.B4, b: F.E3, p: 'h', d: 2 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 's', d: 6 }, { m: F.A4, b: F.E3, p: 'h', d: 2 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 'k', d: 2 }, { m: F.C5, b: F.E3, p: 'h', d: 2 }, { m: F.B4, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.A4, b: F.E3, p: 'h', d: 2 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 4 }, { m: F.E4, b: F.E3, p: 's', d: 4 },
+
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 6 }, { m: F.C5, b: F.E3, p: 'h', d: 2 },
+          { m: F.D5, b: F.E2, c: CH.E7, p: 's', d: 6 }, { m: F.B4, b: F.E3, p: 'h', d: 2 },
+          { m: F.D5, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.A2, c: CH.Am, p: 's', d: 2 }, { m: F.B4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 6 }, { m: F.REST, b: F.E3, p: 's', d: 2 },
+
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A5, b: F.E3, c: CH.Am, p: 's', d: 4 },
+          { m: F.G5, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.A5, b: F.G2, p: 'h', d: 2 }, { m: F.G5, b: F.C3, d: 2 },
+          { m: F.F5, b: F.D3, c: CH.Dm, p: 'k', d: 2 }, { m: F.F5, b: F.A3, p: 'h', d: 2 }, { m: F.E5, b: F.A2, c: CH.Am, p: 's', d: 2 }, { m: F.D5, b: F.E3, p: 'h', d: 2 },
+          { m: F.E5, b: F.A2, c: CH.Am, p: 'k', d: 4 }, { m: F.A4, b: F.E3, p: 's', d: 4 },
+
+          { m: F.F5, b: F.D3, c: CH.Dm, p: 'k', d: 4 }, { m: F.D5, b: F.A3, p: 'h', d: 2 }, { m: F.E5, b: F.D3, d: 2 },
+          { m: F.C5, b: F.A2, c: CH.Am, p: 's', d: 4 }, { m: F.A4, b: F.E3, p: 'h', d: 4 },
+          { m: F.B4, b: F.E2, c: CH.E7, p: 'k', d: 2 }, { m: F.E4, b: F.E3, p: 'h', d: 2 }, { m: F.C5, b: F.E2, c: CH.E7, p: 's', d: 2 }, { m: F.B4, b: F.E3, p: 'h', d: 2 },
+          { m: F.A4, b: F.A2, c: CH.Am, p: 'k', d: 6 }, { m: F.REST, b: F.E3, p: 's', d: 2 }
+        ];
+
+        this.SUGAR_PLUM = [
+          { m: F.REST, b: F.E3, c: CH.Em, p: 'k', d: 4 }, { m: F.G4, b: F.B2, p: 'h', d: 2 }, { m: F.E4, b: F.E3, d: 2 }, { m: F.G4, b: F.B2, p: 's', d: 4 }, { m: F.Fs4, b: F.B2, c: CH.B7, p: 'h', d: 4 },
+          { m: F.Ds4, b: F.B2, c: CH.B7, p: 'k', d: 4 }, { m: F.E4, b: F.E3, c: CH.Em, p: 'h', d: 4 }, { m: F.D4, b: F.G2, p: 's', d: 2 }, { m: F.D4, b: F.D3, d: 2 }, { m: F.D4, b: F.G2, p: 'h', d: 4 },
+          { m: F.Cs4, b: F.A2, p: 'k', d: 2 }, { m: F.Cs4, b: F.E3, d: 2 }, { m: F.Cs4, b: F.A2, p: 'h', d: 4 }, { m: F.C4, b: F.C3, c: CH.C, p: 's', d: 2 }, { m: F.C4, b: F.G2, d: 2 }, { m: F.C4, b: F.C3, p: 'h', d: 4 },
+          { m: F.B3, b: F.B2, c: CH.B7, p: 'k', d: 2 }, { m: F.E4, b: F.E3, d: 2 }, { m: F.C4, b: F.C3, p: 'h', d: 2 }, { m: F.E4, b: F.E3, d: 2 }, { m: F.B3, b: F.B2, c: CH.B7, p: 's', d: 4 }, { m: F.REST, b: F.B2, p: 'h', d: 4 },
+
+          { m: F.REST, b: F.E3, c: CH.Em, p: 'k', d: 4 }, { m: F.G4, b: F.B2, p: 'h', d: 2 }, { m: F.E4, b: F.E3, d: 2 }, { m: F.G4, b: F.B2, p: 's', d: 4 }, { m: F.Fs4, b: F.B2, c: CH.B7, p: 'h', d: 4 },
+          { m: F.B4, b: F.G2, c: CH.G, p: 'k', d: 4 }, { m: F.G4, b: F.D3, p: 'h', d: 4 }, { m: F.Fs4, b: F.D3, c: CH.B7, p: 's', d: 2 }, { m: F.Fs4, b: F.B2, d: 2 }, { m: F.Fs4, b: F.D3, p: 'h', d: 4 },
+          { m: F.E4, b: F.C3, c: CH.C, p: 'k', d: 2 }, { m: F.E4, b: F.G2, d: 2 }, { m: F.E4, b: F.C3, p: 'h', d: 4 }, { m: F.Ds4, b: F.B2, c: CH.B7, p: 's', d: 2 }, { m: F.Ds4, b: F.Fs2, d: 2 }, { m: F.Ds4, b: F.B2, p: 'h', d: 4 },
+          { m: F.E4, b: F.E3, c: CH.Em, p: 'k', d: 4 }, { m: F.REST, b: F.B2, p: 'h', d: 4 }, { m: F.E5, b: F.E3, c: CH.Em, p: 's', d: 2 }, { m: F.B4, b: F.B2, d: 2 }, { m: F.G4, b: F.E3, p: 'h', d: 4 }
+        ];
+
+        this.CARMEN = [
+          { m: F.G4, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.A4, b: F.G2, p: 'h', d: 2 }, { m: F.G4, b: F.C3, d: 2 }, { m: F.E4, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.E4, b: F.G2, p: 'h', d: 4 },
+          { m: F.E4, b: F.C3, c: CH.C, p: 'k', d: 3 }, { m: F.F4, b: F.G2, d: 1 }, { m: F.G4, b: F.C3, p: 'h', d: 2 }, { m: F.E4, b: F.C3, d: 2 }, { m: F.F4, b: F.D3, c: CH.Dm, p: 's', d: 4 }, { m: F.D4, b: F.G2, c: CH.G7, p: 'h', d: 4 },
+          { m: F.D4, b: F.G2, c: CH.G7, p: 'k', d: 4 }, { m: F.E4, b: F.D3, p: 'h', d: 2 }, { m: F.F4, b: F.G2, d: 2 }, { m: F.D4, b: F.G2, c: CH.G7, p: 's', d: 4 }, { m: F.B3, b: F.D3, p: 'h', d: 4 },
+          { m: F.C4, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.D4, b: F.G2, p: 'h', d: 2 }, { m: F.E4, b: F.C3, d: 2 }, { m: F.G4, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.REST, b: F.G2, p: 'h', d: 4 },
+
+          { m: F.G4, b: F.C3, c: CH.C, p: 'k', d: 4 }, { m: F.A4, b: F.G2, p: 'h', d: 2 }, { m: F.G4, b: F.C3, d: 2 }, { m: F.E4, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.E4, b: F.G2, p: 'h', d: 4 },
+          { m: F.E4, b: F.C3, c: CH.C, p: 'k', d: 3 }, { m: F.F4, b: F.G2, d: 1 }, { m: F.G4, b: F.C3, p: 'h', d: 2 }, { m: F.E4, b: F.C3, d: 2 }, { m: F.A4, b: F.F3, c: CH.F, p: 's', d: 4 }, { m: F.F4, b: F.C3, p: 'h', d: 4 },
+          { m: F.D4, b: F.D3, c: CH.Dm, p: 'k', d: 4 }, { m: F.G4, b: F.G2, c: CH.G7, p: 'h', d: 2 }, { m: F.F4, b: F.D3, d: 2 }, { m: F.E4, b: F.C3, c: CH.C, p: 's', d: 4 }, { m: F.D4, b: F.G2, c: CH.G7, p: 'h', d: 4 },
+          { m: F.C4, b: F.C3, c: CH.C, p: 'k', d: 8 }, { m: F.REST, b: F.G2, p: 's', d: 4 }, { m: F.REST, b: F.C3, p: 'h', d: 4 }
         ];
 
         this.BGM_TRACKS = [
-          { id: 'typeA', sixteenthBase: 0.105, notes: this.KOROBEINIKI },
-          { id: 'typeB', sixteenthBase: 0.105, notes: this.TYPE_B },
-          { id: 'typeC', sixteenthBase: 0.115, notes: this.TYPE_C }
+          { id: 'korobeiniki', sixteenthBase: 0.105, notes: this.KOROBEINIKI },
+          { id: 'kalinka',     sixteenthBase: 0.102, notes: this.KALINKA },
+          { id: 'troika',      sixteenthBase: 0.102, notes: this.TROIKA },
+          { id: 'katyusha',    sixteenthBase: 0.112, notes: this.KATYUSHA },
+          { id: 'sugarPlum',   sixteenthBase: 0.118, notes: this.SUGAR_PLUM },
+          { id: 'carmen',      sixteenthBase: 0.108, notes: this.CARMEN }
         ];
       }
 
       initContext() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 18;
+            comp.ratio.value = 4;
+            comp.attack.value = 0.005;
+            comp.release.value = 0.15;
+            comp.connect(this.ctx.destination);
+            this.bgmBus = comp;
+
+            const len = Math.floor(this.ctx.sampleRate * 0.2);
+            this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
         }
       }
 
-      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0, slideTo = null) {
+      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0, slideTo = null, cutoff = 0) {
         if (!this.ctx || freq <= 0) return;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
@@ -394,10 +440,81 @@
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(volume, now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        if (cutoff > 0) {
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoff, now);
+          osc.connect(filter);
+          filter.connect(gain);
+        } else {
+          osc.connect(gain);
+        }
+        gain.connect(this.bgmBus || this.ctx.destination);
         osc.start(now);
-        osc.stop(now + duration + 0.01);
+        osc.stop(now + duration + 0.015);
+      }
+
+      playLead(freq, duration) {
+        if (!this.ctx || freq <= 0) return;
+        const now = this.ctx.currentTime;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3400, now);
+        filter.frequency.exponentialRampToValueAtTime(1400, now + duration);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.042, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        filter.connect(gain);
+        gain.connect(this.bgmBus || this.ctx.destination);
+
+        [-5, 5].forEach((detuneCents, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = idx === 0 ? 'sawtooth' : 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(detuneCents, now);
+          osc.connect(filter);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        });
+      }
+
+      playChord(freqs, duration) {
+        if (!this.ctx || !freqs || !freqs.length) return;
+        const perVoice = 0.028 / Math.sqrt(freqs.length);
+        freqs.forEach((f) => this.playTone(f, duration, 'sawtooth', perVoice, 0, null, 1100));
+      }
+
+      playPercussion(type) {
+        if (!this.ctx || !type) return;
+        const now = this.ctx.currentTime;
+        const dest = this.bgmBus || this.ctx.destination;
+        if (type === 'k') {
+          this.playTone(135, 0.09, 'sine', 0.11, 0, 42);
+        } else if (type === 's' && this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1800, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+          src.connect(filter); filter.connect(gain); gain.connect(dest);
+          src.start(now); src.stop(now + 0.085);
+          this.playTone(170, 0.05, 'triangle', 0.04, 0, 85);
+        } else if (type === 'h' && this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(7500, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.022, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+          src.connect(filter); filter.connect(gain); gain.connect(dest);
+          src.start(now); src.stop(now + 0.035);
+        }
       }
 
       startBgm() {
@@ -457,8 +574,13 @@
         const sixteenthSec = (track.sixteenthBase / this.tempoMultiplier);
         const noteDuration = step.d * sixteenthSec;
         if (this.ctx && this.ctx.state === 'running') {
-          if (step.m > 0) this.playTone(step.m, noteDuration * 0.88, 'square', 0.048);
-          if (step.b > 0) this.playTone(step.b, noteDuration * 0.85, 'triangle', 0.075);
+          if (step.m > 0) this.playLead(step.m, noteDuration * 0.9);
+          if (step.b > 0) {
+            this.playTone(step.b, noteDuration * 0.85, 'triangle', 0.085);
+            this.playTone(step.b, noteDuration * 0.75, 'sawtooth', 0.025, 0, null, 380);
+          }
+          if (step.c) this.playChord(step.c, Math.max(noteDuration * 1.6, sixteenthSec * 4));
+          if (step.p) this.playPercussion(step.p);
         }
         this.noteIndex++;
         if (this.noteIndex >= track.notes.length) {
