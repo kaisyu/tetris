@@ -1,4 +1,4 @@
-const CACHE_NAME = 'classic-tetris-pwa-v9';
+const CACHE_NAME = 'classic-tetris-pwa-v10';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {

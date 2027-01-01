@@ -788,7 +788,7 @@
 
         this.BGM_TRACKS = [
           { id: 'korobeiniki', synth: 'chiptune', title: { ko: 'Korobeiniki (코로베이니키)', en: 'Korobeiniki' }, sixteenthBase: 0.100, notes: this.KOROBEINIKI },
-          { id: 'bradinsky',   synth: 'atariFm',  title: { ko: 'Bradinsky (브라딘스키)', en: 'Bradinsky' }, sixteenthBase: 0.094, notes: this.BRADINSKY }
+          { id: 'bradinsky',   synth: 'pokey',    title: { ko: 'Bradinsky (브라딘스키)', en: 'Bradinsky' }, sixteenthBase: 0.094, notes: this.BRADINSKY }
         ];
       }
 
@@ -873,41 +873,76 @@
         freqs.forEach((f) => this.playTone(f, duration, 'triangle', perVoice, 0, null, 1800));
       }
 
-      playFmTone(freq, duration, modRatio = 2, modIndexStart = 1.6, modIndexEnd = 0.3, volume = 0.06) {
+      playPokeyLead(freq, duration) {
         if (!this.ctx || freq <= 0) return;
         const now = this.ctx.currentTime;
-        const carrier = this.ctx.createOscillator();
-        const mod = this.ctx.createOscillator();
-        const modGain = this.ctx.createGain();
-        const outGain = this.ctx.createGain();
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        osc1.type = 'square';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq, now);
+        osc2.detune.setValueAtTime(4, now);
 
-        carrier.type = 'sine';
-        carrier.frequency.setValueAtTime(freq, now);
-        mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * modRatio, now);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(0.048, now + 0.003);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-        modGain.gain.setValueAtTime(freq * modIndexStart, now);
-        modGain.gain.exponentialRampToValueAtTime(Math.max(1, freq * modIndexEnd), now + duration * 0.65);
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(0.018, now + 0.003);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-        outGain.gain.setValueAtTime(0.0001, now);
-        outGain.gain.linearRampToValueAtTime(volume, now + 0.005);
-        outGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        mod.connect(modGain);
-        modGain.connect(carrier.frequency);
-        carrier.connect(outGain);
-        outGain.connect(this.bgmBus || this.ctx.destination);
-
-        mod.start(now);
-        carrier.start(now);
-        mod.stop(now + duration + 0.015);
-        carrier.stop(now + duration + 0.015);
+        const dest = this.bgmBus || this.ctx.destination;
+        osc1.connect(g1); g1.connect(dest);
+        osc2.connect(g2); g2.connect(dest);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + duration + 0.015);
+        osc2.stop(now + duration + 0.015);
       }
 
-      playFmChord(freqs, duration) {
+      playPokeyBass(freq, duration) {
+        if (!this.ctx || freq <= 0) return;
+        this.playTone(freq, duration, 'square', 0.042, 0, null, 1100);
+        this.playTone(freq, duration, 'triangle', 0.05, 0, null, 0);
+      }
+
+      playPokeyChord(freqs, duration) {
         if (!this.ctx || !freqs || !freqs.length) return;
-        const perVoice = 0.036 / Math.sqrt(freqs.length);
-        freqs.forEach((f) => this.playFmTone(f, duration, 1, 0.95, 0.15, perVoice));
+        const perVoice = 0.022 / Math.sqrt(freqs.length);
+        freqs.forEach((f) => this.playTone(f, duration, 'square', perVoice, 0, null, 2800));
+      }
+
+      playPokeyPercussion(type) {
+        if (!this.ctx || !type) return;
+        const now = this.ctx.currentTime;
+        const dest = this.bgmBus || this.ctx.destination;
+        if (type === 'k') {
+          this.playTone(120, 0.045, 'square', 0.04, 0, 48, 600);
+        } else if (type === 's' && this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2400, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.032, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          src.connect(filter); filter.connect(gain); gain.connect(dest);
+          src.start(now); src.stop(now + 0.055);
+        } else if (type === 'h' && this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(6000, now);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.016, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+          src.connect(filter); filter.connect(gain); gain.connect(dest);
+          src.start(now); src.stop(now + 0.028);
+        }
       }
 
       playPercussion(type) {
@@ -1017,10 +1052,11 @@
         const sixteenthSec = (track.sixteenthBase / this.tempoMultiplier);
         const noteDuration = step.d * sixteenthSec;
         if (this.ctx && this.ctx.state === 'running') {
-          if (track.synth === 'atariFm') {
-            if (step.m > 0) this.playFmTone(step.m, Math.max(noteDuration * 0.92, sixteenthSec * 1.1), 2, 1.8, 0.35, 0.062);
-            if (step.b > 0) this.playFmTone(step.b, Math.max(noteDuration * 0.9, sixteenthSec * 1.6), 1, 1.35, 0.2, 0.085);
-            if (step.c) this.playFmChord(step.c, Math.min(0.18, Math.max(noteDuration * 0.85, sixteenthSec * 1.3)));
+          if (track.synth === 'pokey') {
+            if (step.m > 0) this.playPokeyLead(step.m, Math.max(noteDuration * 0.85, sixteenthSec * 0.95));
+            if (step.b > 0) this.playPokeyBass(step.b, Math.max(noteDuration * 0.9, sixteenthSec * 1.8));
+            if (step.c) this.playPokeyChord(step.c, Math.min(0.11, Math.max(noteDuration * 0.75, sixteenthSec * 1.0)));
+            if (step.p) this.playPokeyPercussion(step.p);
           } else {
             if (step.m > 0) this.playLead(step.m, noteDuration * 0.9);
             if (step.b > 0) {
@@ -1028,8 +1064,8 @@
               this.playTone(step.b, noteDuration * 0.75, 'sawtooth', 0.025, 0, null, 380);
             }
             if (step.c) this.playChord(step.c, Math.max(noteDuration * 1.6, sixteenthSec * 4));
+            if (step.p) this.playPercussion(step.p);
           }
-          if (step.p) this.playPercussion(step.p);
         }
         this.noteIndex++;
         if (this.noteIndex >= track.notes.length) {
